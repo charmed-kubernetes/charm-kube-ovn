@@ -426,17 +426,18 @@ class KubeOvnCharm(ops.CharmBase):
         )
 
     def get_ovn_node_ips(self):
+        """Return one primary InternalIP per control-plane node."""
         label = self.model.config["control-plane-node-label"]
 
         nodes = json.loads(self.kubectl("get", "node", "-l", label, "-o", "json"))[
             "items"
         ]
-        node_ips = [
-            address["address"]
-            for node in nodes
-            for address in node["status"]["addresses"]
-            if address["type"] == "InternalIP"
-        ]
+        node_ips = []
+        for node in nodes:
+            for address in node["status"]["addresses"]:
+                if address["type"] == "InternalIP":
+                    node_ips.append(address["address"])
+                    break
         return node_ips
 
     def install_kubectl_plugin(self, plugin_name):

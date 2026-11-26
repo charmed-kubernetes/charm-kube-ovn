@@ -10,6 +10,10 @@ interface.
 This charm is a component of Charmed Kubernetes. For full information,
 please visit the [official Charmed Kubernetes docs](https://ubuntu.com/kubernetes/docs/cni-kube-ovn).
 
+For nodes selected by `control-plane-node-label`, the charm uses the first
+Kubernetes `InternalIP` as the OVN database peer address. A dual-stack node
+contributes one peer and one replica, not one for each address family.
+
 [kube-ovn]: https://kubeovn.github.io/docs/v1.10.x/en/
 [kubernetes-cni]: https://github.com/juju-solutions/interface-kubernetes-cni
 

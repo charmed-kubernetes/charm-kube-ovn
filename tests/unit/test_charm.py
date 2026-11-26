@@ -314,6 +314,34 @@ def test_get_ovn_node_ips(harness, charm, kubectl):
 
 
 @pytest.mark.parametrize(
+    "node_addresses, expected",
+    [
+        ([["192.0.2.1", "2001:db8::1"]], ["192.0.2.1"]),
+        ([["2001:db8::1", "192.0.2.1"]], ["2001:db8::1"]),
+        (
+            [["192.0.2.1", "2001:db8::1"], ["192.0.2.2", "2001:db8::2"]],
+            ["192.0.2.1", "192.0.2.2"],
+        ),
+    ],
+    ids=["ipv4-primary", "ipv6-primary", "two-dual-stack-nodes"],
+)
+def test_get_ovn_node_ips_dual_stack(harness, charm, kubectl, node_addresses, expected):
+    harness.disable_hooks()
+    nodes = [
+        {
+            "status": {
+                "addresses": [
+                    {"type": "InternalIP", "address": address} for address in addresses
+                ]
+            }
+        }
+        for addresses in node_addresses
+    ]
+    kubectl.side_effect = [json.dumps({"items": nodes})]
+    assert charm.get_ovn_node_ips() == expected
+
+
+@pytest.mark.parametrize(
     "name, resource",
     [
         ("kube-ovn-cni", "daemonset"),
